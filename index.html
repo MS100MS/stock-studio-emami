@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emami Limited - Fundamental Analysis Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background-color: #121212;
+            color: #f0f0f0;
+            line-height: 1.6;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(40, 40, 40, 0.3) 0%, transparent 20%),
+                radial-gradient(circle at 85% 30%, rgba(50, 50, 50, 0.2) 0%, transparent 20%);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.9) 0%, rgba(50, 50, 50, 0.9) 100%);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .company-name {
+            font-size: 2.8rem;
+            background: linear-gradient(to right, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+        
+        .stock-info {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .stock-price {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 165, 0, 0.15));
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .price-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .price-change {
+            font-size: 1.1rem;
+            color: #4CAF50;
+            margin-top: 5px;
+        }
+        
+        .market-cap {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #FFD700;
+        }
+        
+        /* Section Headers */
+        .section-header {
+            font-size: 2rem;
+            margin: 35px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.5);
+            background: linear-gradient(to right, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        /* Cards Layout */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: linear-gradient(145deg, rgba(30, 30, 30, 0.9) 0%, rgba(50, 50, 50, 0.9) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 215, 0, 0.2);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .card-icon {
+            font-size: 1.8rem;
+            color: #FFD700;
+        }
+        
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #FFD700;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 15px 0;
+            color: #FFFFFF;
+        }
+        
+        .metric-value.green {
+            color: #4CAF50;
+        }
+        
+        .metric-value.yellow {
+            color: #FFD700;
+        }
+        
+        .metric-value.red {
+            color: #F44336;
+        }
+        
+        .metric-label {
+            color: #AAAAAA;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .metric-desc {
+            color: #CCCCCC;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Flag Indicators */
+        .flag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .flag {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .flag.green {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .flag.red {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+            border: 1px solid rgba(244, 67, 54, 0.5);
+        }
+        
+        .flag.yellow {
+            background-color: rgba(255, 215, 0, 0.2);
+            color: #FFD700;
+            border: 1px solid rgba(255, 215, 0, 0.5);
+        }
+        
+        /* Comparison Section */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .comparison-box {
+            background: linear-gradient(145deg, rgba(30, 30, 30, 0.9) 0%, rgba(50, 50, 50, 0.9) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .valuation-box {
+            border-top: 5px solid #FFD700;
+        }
+        
+        .nav-comparison {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .nav-value {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin: 20px 0;
+            color: #FFD700;
+        }
+        
+        .premium-badge {
+            display: inline-block;
+            padding: 12px 25px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            border-radius: 50px;
+            margin-top: 20px;
+        }
+        
+        .premium {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+            border: 2px solid #F44336;
+        }
+        
+        .discount {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 2px solid #4CAF50;
+        }
+        
+        .at-value {
+            background-color: rgba(255, 215, 0, 0.2);
+            color: #FFD700;
+            border: 2px solid #FFD700;
+        }
+        
+        /* Performance Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .metric-item {
+            background: rgba(40, 40, 40, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .metric-item .value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .data-table th {
+            background: rgba(255, 215, 0, 0.2);
+            color: #FFD700;
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .data-table tr:hover {
+            background-color: rgba(255, 215, 0, 0.05);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .cards-container {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .stock-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .company-name {
+                font-size: 2.2rem;
+            }
+            
+            .section-header {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="logo-section">
+                <div>
+                    <h1 class="company-name">EMAMI LIMITED</h1>
+                    <p style="color: #CCCCCC; font-size: 1.1rem;">NSE: EMAMILTD | BSE: 531162 | CMP: ₹511</p>
+                </div>
+            </div>
+            
+            <div class="stock-info">
+                <div class="stock-price">
+                    <div class="price-value">₹511.00</div>
+                    <div class="price-change">+2.4% (1D)</div>
+                </div>
+                <div class="market-cap">
+                    Market Cap: ₹22,272 Cr
+                </div>
+            </div>
+        </header>
+        
+        <!-- Valuation Analysis -->
+        <h2 class="section-header">Valuation Analysis</h2>
+        <div class="comparison-grid">
+            <div class="comparison-box nav-comparison">
+                <h3 style="color: #FFD700; margin-bottom: 15px; font-size: 1.8rem;">CMP vs NAV Analysis</h3>
+                <div class="metric-label">Current Market Price (CMP)</div>
+                <div class="metric-value yellow">₹511.00</div>
+                
+                <div class="metric-label">Net Asset Value (NAV) Per Share</div>
+                <div class="nav-value">₹61.74</div>
+                
+                <div class="metric-label">Price to Book Value (P/B)</div>
+                <div class="metric-value red">8.28x</div>
+                
+                <div class="premium-badge premium">Trading at SIGNIFICANT PREMIUM</div>
+                <p style="margin-top: 20px; color: #F44336; font-size: 1.1rem;">
+                    The stock is trading at 8.28x its book value, indicating a substantial premium over its net assets.
+                </p>
+            </div>
+            
+            <div class="comparison-box valuation-box">
+                <h3 style="color: #FFD700; margin-bottom: 20px; font-size: 1.8rem;">Valuation Metrics</h3>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">P/E Ratio (TTM)</div>
+                        <div class="value yellow">27.6x</div>
+                        <div class="metric-desc">Industry Avg: 25x</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">PEG Ratio</div>
+                        <div class="value red">-27.4</div>
+                        <div class="metric-desc">Negative growth expectation</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Dividend Yield</div>
+                        <div class="value yellow">2.0%</div>
+                        <div class="metric-desc">Above FMCG average</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">EV/EBITDA</div>
+                        <div class="value yellow">18.2x</div>
+                        <div class="metric-desc">Industry Avg: 16x</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Financial Health -->
+        <h2 class="section-header">Financial Health & Performance</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line card-icon"></i>
+                    <h3 class="card-title">Profitability</h3>
+                </div>
+                <div class="metric-value green">32.4%</div>
+                <div class="metric-label">Return on Capital Employed (ROCE)</div>
+                <p class="metric-desc">Excellent ROCE indicates efficient use of capital, well above industry average of 18-20%.</p>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-value green">30.2%</div>
+                    <div class="metric-label">Return on Equity (ROE)</div>
+                    <p class="metric-desc">Strong ROE demonstrates good profitability and effective management of shareholder equity.</p>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-value green">26.9%</div>
+                    <div class="metric-label">EBITDA Margin (FY25)</div>
+                    <p class="metric-desc">Healthy operating margin indicating strong pricing power and cost control.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-balance-scale card-icon"></i>
+                    <h3 class="card-title">Balance Sheet Strength</h3>
+                </div>
+                <div class="metric-value green">₹72.0 Cr</div>
+                <div class="metric-label">Total Debt</div>
+                <p class="metric-desc">Minimal debt with Debt/Equity ratio of 0.02, indicating strong financial stability.</p>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-value green">₹744.4 Cr</div>
+                    <div class="metric-label">Net Cash Position</div>
+                    <p class="metric-desc">Substantial cash reserves providing financial flexibility and resilience.</p>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-value green">₹2,695 Cr</div>
+                    <div class="metric-label">Net Worth</div>
+                    <p class="metric-desc">Strong net worth growth from ₹2,447 Cr in FY24, up 10.1% YoY.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-industry card-icon"></i>
+                    <h3 class="card-title">Operational Metrics</h3>
+                </div>
+                <div class="metric-value green">6.5%</div>
+                <div class="metric-label">Revenue Growth (YoY)</div>
+                <p class="metric-desc">Revenue reached ₹3,809 Cr in FY25 with 5-year CAGR of 7.5%.</p>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-value green">10.9%</div>
+                    <div class="metric-label">Adjusted PAT Growth</div>
+                    <p class="metric-desc">Adjusted PAT of ₹899 Cr, with 5-year CAGR of 9.4%.</p>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-value yellow">54.1%</div>
+                    <div class="metric-label">Dividend Payout Ratio</div>
+                    <p class="metric-desc">High payout ratio indicates shareholder-friendly policy with ₹10/share dividend for FY25.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Growth Prospects & Flags -->
+        <h2 class="section-header">Growth Prospects & Investment Flags</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-seedling card-icon"></i>
+                    <h3 class="card-title">Green Flags</h3>
+                </div>
+                <div class="flag-container">
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Strong Brand Portfolio</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Debt-Free Balance Sheet</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>High Profitability Ratios</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Strong Cash Position</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Consistent Dividend Payer</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>ESG & Sustainability Focus</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>International Business Growth</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>D2C Platform (Zanducare)</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Strategic Acquisitions</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Strong Promoter Holding (54.8%)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-exclamation-triangle card-icon"></i>
+                    <h3 class="card-title">Red Flags</h3>
+                </div>
+                <div class="flag-container">
+                    <div class="flag red">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>High Valuation Premium</span>
+                    </div>
+                    <div class="flag red">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Negative PEG Ratio (-27.4)</span>
+                    </div>
+                    <div class="flag red">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Seasonal Business Dependence</span>
+                    </div>
+                    <div class="flag red">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Intense FMCG Competition</span>
+                    </div>
+                    <div class="flag red">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Geopolitical Risks (International)</span>
+                    </div>
+                    <div class="flag red">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Commodity Price Inflation</span>
+                    </div>
+                    <div class="flag yellow">
+                        <i class="fas fa-minus-circle"></i>
+                        <span>Moderate Revenue Growth</span>
+                    </div>
+                    <div class="flag yellow">
+                        <i class="fas fa-minus-circle"></i>
+                        <span>High Promoter Director Remuneration</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar card-icon"></i>
+                    <h3 class="card-title">Growth Drivers</h3>
+                </div>
+                <div class="flag-container">
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>Premiumization Strategy</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>Digital & D2C Expansion</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>International Market Penetration</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>New Product Development</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>Omnichannel Distribution</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>Ayurveda & Wellness Trend</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>Rural Market Expansion</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-rocket"></i>
+                        <span>Strategic Investments in Startups</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Financials Table -->
+        <h2 class="section-header">Key Financial Performance (Last 3 Years)</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>FY 2024-25</th>
+                    <th>FY 2023-24</th>
+                    <th>FY 2022-23</th>
+                    <th>Change (YoY)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Revenue (₹ Cr)</td>
+                    <td>3,809.2</td>
+                    <td>3,578.1</td>
+                    <td>3,405.7</td>
+                    <td style="color: #4CAF50;">+6.5%</td>
+                </tr>
+                <tr>
+                    <td>EBITDA (₹ Cr)</td>
+                    <td>1,025.1</td>
+                    <td>949.5</td>
+                    <td>862.8</td>
+                    <td style="color: #4CAF50;">+8.0%</td>
+                </tr>
+                <tr>
+                    <td>EBITDA Margin</td>
+                    <td>26.9%</td>
+                    <td>26.5%</td>
+                    <td>25.3%</td>
+                    <td style="color: #4CAF50;">+40 bps</td>
+                </tr>
+                <tr>
+                    <td>PAT (₹ Cr)</td>
+                    <td>806.5</td>
+                    <td>723.5</td>
+                    <td>639.6</td>
+                    <td style="color: #4CAF50;">+11.5%</td>
+                </tr>
+                <tr>
+                    <td>Adjusted PAT (₹ Cr)</td>
+                    <td>899.0</td>
+                    <td>822.6</td>
+                    <td>789.5</td>
+                    <td style="color: #4CAF50;">+9.3%</td>
+                </tr>
+                <tr>
+                    <td>Net Worth (₹ Cr)</td>
+                    <td>2,694.8</td>
+                    <td>2,446.6</td>
+                    <td>2,302.8</td>
+                    <td style="color: #4CAF50;">+10.1%</td>
+                </tr>
+                <tr>
+                    <td>Total Assets (₹ Cr)</td>
+                    <td>3,533.6</td>
+                    <td>3,279.7</td>
+                    <td>3,109.9</td>
+                    <td style="color: #4CAF50;">+7.7%</td>
+                </tr>
+                <tr>
+                    <td>EPS (₹)</td>
+                    <td>18.48</td>
+                    <td>16.58</td>
+                    <td>14.49</td>
+                    <td style="color: #4CAF50;">+11.5%</td>
+                </tr>
+                <tr>
+                    <td>Dividend/Share (₹)</td>
+                    <td>10.00</td>
+                    <td>8.00</td>
+                    <td>8.00</td>
+                    <td style="color: #4CAF50;">+25.0%</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- External Factors -->
+        <h2 class="section-header">External Factors & Risks</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-globe-asia card-icon"></i>
+                    <h3 class="card-title">Geopolitical & Economic Impact</h3>
+                </div>
+                <div class="flag-container">
+                    <div class="flag yellow">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>International Business Exposure (17% of revenue)</span>
+                    </div>
+                    <div class="flag yellow">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Currency Fluctuation Risks</span>
+                    </div>
+                    <div class="flag yellow">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Raw Material Price Volatility</span>
+                    </div>
+                    <div class="flag yellow">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Inflation Impact on Consumer Spending</span>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; color: #CCCCCC;">
+                    International operations face headwinds in Bangladesh, CIS regions. However, MENA region shows strong growth. Domestic rural recovery provides cushion.
+                </p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-university card-icon"></i>
+                    <h3 class="card-title">Government Incentives & Policies</h3>
+                </div>
+                <div class="flag-container">
+                    <div class="flag green">
+                        <i class="fas fa-award"></i>
+                        <span>Ayush Sector Support</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-award"></i>
+                        <span>Make in India Initiative</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-award"></i>
+                        <span>MSME Sourcing Benefits</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-award"></i>
+                        <span>Export Promotion Schemes</span>
+                    </div>
+                    <div class="flag green">
+                        <i class="fas fa-award"></i>
+                        <span>PLI-like Benefits for FMCG</span>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; color: #CCCCCC;">
+                    Benefits from government focus on Ayurveda, herbal products, and domestic manufacturing. CSR compliance enhances brand reputation.
+                </p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-bullseye card-icon"></i>
+                    <h3 class="card-title">Future Outlook & Targets</h3>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div class="metric-label">Revenue Growth Target</div>
+                    <div class="metric-value yellow">Double-Digit Growth</div>
+                    <p class="metric-desc">Focus on health & wellness segments, digital platforms, and international expansion.</p>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-label">ESG Targets</div>
+                    <div class="metric-value green">Plastic Neutral since FY24</div>
+                    <p class="metric-desc">19% renewable energy, 33% water recycling, 12% reduction in energy consumption since FY22.</p>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <div class="metric-label">Digital Transformation</div>
+                    <div class="metric-value yellow">45% Revenue from New Channels</div>
+                    <p class="metric-desc">Modern Trade, E-commerce, Institutional channels contributing nearly 45% of revenue.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Metrics Summary -->
+        <h2 class="section-header">Key Investment Metrics Summary</h2>
+        <div class="metrics-grid" style="margin-bottom: 40px;">
+            <div class="metric-item">
+                <div class="metric-label">Market Cap</div>
+                <div class="value yellow">₹22,272 Cr</div>
+                <div class="metric-desc">Large Cap Company</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Promoter Holding</div>
+                <div class="value yellow">54.8%</div>
+                <div class="metric-desc">High promoter confidence</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Face Value</div>
+                <div class="value">₹1.00</div>
+                <div class="metric-desc">Standard face value</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Interest Coverage</div>
+                <div class="value green">96.7x</div>
+                <div class="metric-desc">Extremely comfortable</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Current Ratio</div>
+                <div class="value green">2.8</div>
+                <div class="metric-desc">Strong liquidity position</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Dividend Payout</div>
+                <div class="value yellow">54.1%</div>
+                <div class="metric-desc">High dividend payout</div>
+            </div>
+        </div>
+        
+        <!-- Conclusion -->
+        <div class="card" style="margin-top: 30px;">
+            <div class="card-header">
+                <i class="fas fa-file-contract card-icon"></i>
+                <h3 class="card-title">Investment Conclusion</h3>
+            </div>
+            <div style="display: flex; gap: 20px; margin-top: 15px;">
+                <div style="flex: 1; padding: 20px; background: rgba(76, 175, 80, 0.1); border-radius: 15px; border: 1px solid rgba(76, 175, 80, 0.3);">
+                    <h4 style="color: #4CAF50; margin-bottom: 15px;">Strengths</h4>
+                    <ul style="color: #CCCCCC; padding-left: 20px;">
+                        <li>Strong brand portfolio with market leadership</li>
+                        <li>Robust financials with high profitability</li>
+                        <li>Debt-free with substantial cash reserves</li>
+                        <li>Consistent dividend track record</li>
+                        <li>Strong ESG focus and sustainability practices</li>
+                    </ul>
+                </div>
+                <div style="flex: 1; padding: 20px; background: rgba(244, 67, 54, 0.1); border-radius: 15px; border: 1px solid rgba(244, 67, 54, 0.3);">
+                    <h4 style="color: #F44336; margin-bottom: 15px;">Concerns</h4>
+                    <ul style="color: #CCCCCC; padding-left: 20px;">
+                        <li>Trading at significant premium to NAV (8.28x P/B)</li>
+                        <li>Negative PEG ratio indicates growth concerns</li>
+                        <li>Valuation appears stretched vs historical averages</li>
+                        <li>Moderate revenue growth in competitive FMCG space</li>
+                        <li>Geopolitical risks in international markets</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 20px; background: rgba(255, 215, 0, 0.1); border-radius: 15px; border: 1px solid rgba(255, 215, 0, 0.3);">
+                <h4 style="color: #FFD700; margin-bottom: 15px;">Verdict</h4>
+                <p style="color: #FFFFFF; font-size: 1.1rem; line-height: 1.6;">
+                    <strong>Emami Limited</strong> is fundamentally a strong company with robust financials, excellent profitability metrics (ROCE 32.4%, ROE 30.2%), and a debt-free balance sheet. However, at current CMP of ₹511, the stock is trading at a significant premium (P/B of 8.28x) to its NAV of ₹61.74. While the business quality is excellent, the valuation appears stretched with a negative PEG ratio suggesting growth concerns. 
+                    <br><br>
+                    <span style="color: #FFD700; font-weight: 700;">Recommendation:</span> Given the premium valuation, investors might consider waiting for better entry points. The stock is suitable for long-term investors who prioritize business quality over valuation, but short-term investors should be cautious of the rich multiples. Monitor for any correction towards historical average valuations for better risk-reward entry.
+                </p>
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p>Fundamental Analysis Dashboard for Emami Limited | Data Source: Annual Report 2024-25 & Market Data</p>
+            <p>Note: This analysis is for educational purposes only. Not investment advice. Always do your own research.</p>
+            <p style="margin-top: 15px;">Dashboard Created: August 2025 | CMP: ₹511 | NAV: ₹61.74</p>
+        </footer>
+    </div>
+
+    <script>
+        // Simple interactivity for metrics
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click effects to cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.99)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            // Update time dynamically
+            const updateTime = () => {
+                const now = new Date();
+                const options = { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                };
+                const timeString = now.toLocaleDateString('en-US', options);
+                const timeElement = document.querySelector('.footer p:last-child');
+                if(timeElement) {
+                    timeElement.innerHTML = `Dashboard Updated: ${timeString} | CMP: ₹511 | NAV: ₹61.74`;
+                }
+            };
+            
+            updateTime();
+            setInterval(updateTime, 60000); // Update every minute
+        });
+    </script>
+</body>
+</html>
